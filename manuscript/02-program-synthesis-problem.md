@@ -122,7 +122,7 @@ When enumeration is too large, population methods trade completeness for speed. 
       (random-ref (list p1 p2))))
 ```
 
-`fitness` is unchanged (negative total error) but now uses the same `eval-expr` as the other files. The dead `return` stub is removed, and `gp` uses `argmax` over fitness and keeps elites plus `crossover`/`mutate` offspring. The demo shows fitness stuck at `-8` for the constant-only `f(x)=2x` task, as it must be, because no constant can reach `0`. It then shows `mutate` and `crossover` preserving shape. The demo calls `(random-seed 42)` inside `main`, so its transcript repeats from run to run, while requiring the file leaves the global random state alone. `gp` prints its per-generation trace only when called with `#:trace? #t`.
+`fitness` is unchanged (negative total error) and calls the local `eval-expr`. The dead `return` stub is removed, and `gp` uses `argmax` over fitness and keeps elites plus `crossover`/`mutate` offspring. The demo shows fitness stuck at `-8` for the constant-only `f(x)=2x` task, as it must be, because no constant can reach `0`. It then shows `mutate` and `crossover` preserving shape. The demo calls `(random-seed 42)` inside `main`, so its transcript repeats from run to run, while requiring the file leaves the global random state alone. `gp` prints its per-generation trace only when called with `#:trace? #t`.
 
 ## Formal Problem Statement
 

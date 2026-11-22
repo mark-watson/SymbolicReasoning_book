@@ -2,10 +2,10 @@
 
 ;;; Arithmetic evaluator and AST size shared by the learned-proposer,
 ;;; CEGIS, and compositional case-study examples. Most chapters keep their
-;;; own small evaluator inline so each listing reads on its own.
+;;; own small evaluator and size function inline on purpose so each listing
+;;; reads on its own; those are deliberate and not meant to be shared here.
 
-(provide eval-arith
-         eval-expr-with-x
+(provide eval-expr-with-x
          ast-size)
 
 (require racket/match)
@@ -31,7 +31,8 @@
   (eval-arith expr (hash 'x xval)))
 
 ;; Node count: symbols and numbers count as 1, each operator node adds 1.
-;; Covers every operator used in the book's grammars.
+;; Covers every operator used in the book's grammars. Chapter-local `size`
+;; functions are scoped to their own grammar and may cover a different set.
 (define (ast-size e)
   (match e
     [(or (? number?) (? symbol?)) 1]

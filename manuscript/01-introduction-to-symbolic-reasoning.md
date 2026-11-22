@@ -329,12 +329,11 @@ You may have noticed that several examples above and in later chapters need the 
 
 ```
 source-code/
-  utils.rkt              ; convenience re-export (see below)
   utils/
     string.rkt           ; string-reverse
     math.rkt             ; dot, sigmoid, hamming, clamp01
     logic.rkt            ; t-and, t-and-list, t-not, t-impl
-    eval.rkt             ; eval-arith, eval-expr-with-x, ast-size
+    eval.rkt             ; eval-expr-with-x, ast-size
 ```
 
 Highlights from the four modules, rather than their full source (the files themselves are short and worth reading):
@@ -342,16 +341,9 @@ Highlights from the four modules, rather than their full source (the files thems
 - `string-reverse` raises a contract error on non-strings. Four chapters import it instead of defining their own.
 - `dot` checks equal lengths before multiplying. Unequal lengths are the most common mistake when adding a new embedding dimension in Chapter 6.
 - `t-and-list` returns `1.0` for the empty case, matching the logical identity for universal quantification over an empty domain in the LTN example.
-- `eval-arith` accepts a hash table or an association list for variable bindings, and raises an error that names an unbound variable instead of failing later inside `+`. `ast-size` counts AST nodes; the CEGIS example in Chapter 4 and the enumerators in Chapter 5 sort candidates by it so the smallest fitting program wins.
+- `eval-expr-with-x` evaluates an expression with `x` bound to a number, and raises an error that names an unbound variable instead of failing later inside `+`. `ast-size` counts AST nodes; the CEGIS example in Chapter 4 and the enumerators in Chapter 5 sort candidates by it so the smallest fitting program wins.
 
 Not every evaluator collapses to one function. Most chapters keep a small evaluator inline, with exactly the operators their grammar needs (division, `sq`, `pow2`, `pow3`, `ite`), so each listing reads on its own.
-
-If a file needs helpers from several utils at once, the aggregator re-exports all four:
-
-```racket
-(require "../utils.rkt")        ; one-line form, re-exports everything
-(require "../utils/math.rkt")   ; or single concern
-```
 
 Try it in a REPL from any chapter directory:
 

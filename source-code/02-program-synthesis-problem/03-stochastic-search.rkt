@@ -14,20 +14,20 @@
          gp)
 
 ;; Language: (+ * -) over constants
-(define (eval-expr expr env)
+(define (eval-expr expr)
   (match expr
     [(? number? n) n]
-    [`(+ ,a ,b) (+ (eval-expr a env) (eval-expr b env))]
-    [`(* ,a ,b) (* (eval-expr a env) (eval-expr b env))]
-    [`(- ,a ,b) (- (eval-expr a env) (eval-expr b env))]
+    [`(+ ,a ,b) (+ (eval-expr a) (eval-expr b))]
+    [`(* ,a ,b) (* (eval-expr a) (eval-expr b))]
+    [`(- ,a ,b) (- (eval-expr a) (eval-expr b))]
     [_ (raise-argument-error 'eval-expr "arith expr" expr)]))
 
-;; Fitness: negative total error. For constant language, env is ignored.
+;; Fitness: negative total error.
 (define (fitness program examples)
   (define total-error
     (for/sum ([ex examples])
       (match-define (list input output) ex)
-      (define pred (eval-expr program '()))
+      (define pred (eval-expr program))
       (abs (- pred output))))
   (- total-error))
 
@@ -128,13 +128,13 @@
 
 (module+ test
   (require rackunit)
-  (check-equal? (eval-expr '(+ 1 2) '()) 3)
+  (check-equal? (eval-expr '(+ 1 2)) 3)
   (check-equal? (fitness 2 '((0 2) (1 2))) 0)
   (check-equal? (fitness '(+ 1 1) '((0 5))) -3)
   ;; mutation and crossover always yield programs the evaluator accepts
   (for ([_ (in-range 50)])
-    (check-pred number? (eval-expr (mutate '(+ 1 (* 2 3))) '()))
-    (check-pred number? (eval-expr (crossover '(+ 1 2) '(* 3 (- 4 5))) '())))
+    (check-pred number? (eval-expr (mutate '(+ 1 (* 2 3)))))
+    (check-pred number? (eval-expr (crossover '(+ 1 2) '(* 3 (- 4 5))))))
   ;; gp returns a member of the evolving population and never gets worse
   (let* ([pop (for/list ([_ (in-range 10)]) (random-program 2))]
          [best (gp pop '((0 4)) 3)])
